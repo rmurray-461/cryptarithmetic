@@ -4,11 +4,37 @@
 <style>
 
 body {
+  font-family: "Liberation Sans", sans-serif;
   text-align:center;
 }
 
 </style>
 <script>
+
+const wordlist = [];
+
+function new_problem(digits, problem_type){
+  var num1 = Math.floor(10**digits * Math.random());
+  var num2 = Math.floor(10**digits * Math.random());
+  var result;
+  switch(problem_type){
+    case "sum":
+    result = num1 + num2;
+    break;
+  }
+  var out = "<div class=\"problem\">";
+  out += num1+" + "+num2+" = "+result;
+  out += "</div>";
+  return out;
+}
+
+function generate_one(){
+  document.getElementById("problems").innerHTML = new_problem(4,"sum");
+}
+
+function generate_many(){
+  
+}
 
 </script>
 </head>
@@ -17,13 +43,11 @@ body {
 <div class="no-print">
 <h1>Cryptarithmetic Generator</h1>
 <p>Generate a Cryptarithmetic puzzle. <b>Generate One!</b> generates one puzzle, while <b>Generate Many!</b> will create a worksheet of fifty.</p>
+<button onclick="generate_one()">Generate One!</button>
+<button onclick="generate_many()">Generate Many!</button>
 </div>
 <div id="problems">
 
-</div>
-<div class="no-print">
-<button>Generate One!</button>
-<button>Generate Many!</button>
 </div>
 <div id="answers">
 
