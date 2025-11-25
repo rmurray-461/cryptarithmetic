@@ -13,6 +13,8 @@ body {
 
 const wordlist = [];
 
+var answer_key = "";
+
 function new_problem(digits, problem_type){
   var num1 = Math.floor(10**digits * Math.random());
   var num2 = Math.floor(10**digits * Math.random());
@@ -23,13 +25,30 @@ function new_problem(digits, problem_type){
     break;
   }
   var out = "<div class=\"problem\">";
-  out += num1+" + "+num2+" = "+result;
+  var digits = [];
+  var letters = "abcdefghij".split("");
+  switch(problem_type){
+    case "sum":
+    let answer = num1+" + "+num2+" = "+result;
+    answer_key += answer;
+    for(let i in answer){
+      if(answer[i].match(/[0-9]/g)){
+        answer = answer.replace(new RegExp(answer[i],"g"), letters[0]);
+        letters.shift();
+        digits.push(answer[i]);
+      }
+    }
+    out += answer;
+    break;
+  }
   out += "</div>";
   return out;
 }
 
 function generate_one(){
+  answer_key = "";
   document.getElementById("problems").innerHTML = new_problem(4,"sum");
+  document.getElementById("answers").innerHTML = answer_key;
 }
 
 function generate_many(){
