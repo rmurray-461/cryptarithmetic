@@ -11,9 +11,41 @@ body {
 </style>
 <script>
 
-const wordlist = [];
+const big_wordlist = [];
+
+const word_structures = {
+  "a": ["A"],
+  "aa": [],
+  "ab": ["AN", "HI"],
+  "aaa": [],
+  "aab": ["EEL"],
+  "aba": ["EYE","PIP"],
+  "abb": ["ADD","EGG"],
+  "abc": ["ADS"],
+  "aaaa": [],
+  "aaab": [],
+  "aaba": [],
+  "aabb": [],
+  "aabc": ["OOZE"],
+  "abab": ["MEME","TUTU"],
+  "abac": ["EYES","PIPS"],
+  "abbc": ["BEES","BOOT"],
+  "abca": ["EASE"],
+  "abcb": ["GOTO"],
+  "abcc": [""],
+  "abcd": ["ACRE","BLUE","SEND"]
+};
 
 var answer_key = "";
+
+function choose_word(structure){
+  let word_options = word_structures[structure];
+  if(word_options == undefined || word_options.length == 0){
+    console.log(structure);
+    return null;
+  }
+  return word_options[Math.floor(Math.random() * word_options.length)];
+}
 
 function new_problem(digits, problem_type){
   var num1 = Math.floor(10**digits * Math.random());
@@ -27,27 +59,44 @@ function new_problem(digits, problem_type){
   var out = "<div class=\"problem\">";
   var digits = [];
   var letters = "abcdefghij".split("");
+  let answer;
   switch(problem_type){
     case "sum":
-    let answer = num1+" + "+num2+" = "+result;
-    answer_key += answer;
-    for(let i in answer){
-      if(answer[i].match(/[0-9]/g)){
-        answer = answer.replace(new RegExp(answer[i],"g"), letters[0]);
+    let equation = num1+" + "+num2+" = "+result;
+    answer = equation;
+    for(let i in answer){ // First pass: replace equation with structure
+      if(equation[i].match(/[0-9]/g)){
+        equation = equation.replace(new RegExp(answer[i],"g"), letters[0]);
         letters.shift();
-        digits.push(answer[i]);
+        digits.push(equation[i]);
       }
     }
-    out += answer;
+    
+    // Choose word from first word structure
+    let words = equation.split(" ");
+    let word1 = choose_word(words[0]);
+    if(word1 == null){
+      return null; // No words fit structure; try again
+    }
+    
+    // TODO: Substitute letters in structure, then find suitable other words
+    let word2 = words[2];
+    let word3 = words[4];
+    out += word1 + "<br/> + "+word2+"<br/> = "+word3;
     break;
   }
   out += "</div>";
+  
   return out;
 }
 
 function generate_one(){
   answer_key = "";
-  document.getElementById("problems").innerHTML = new_problem(4,"sum");
+  let problem;
+  do {
+    problem = new_problem(4,"sum");
+  } while (problem != null);
+  document.getElementById("problems").innerHTML = problem;
   document.getElementById("answers").innerHTML = answer_key;
 }
 
