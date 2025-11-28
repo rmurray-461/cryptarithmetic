@@ -16,7 +16,7 @@ const big_wordlist = [];
 const word_structures = {
   "a": ["A"],
   "aa": [],
-  "ab": ["AN", "HI"],
+  "ab": ["AN", "HI", "OK"],
   "aaa": [],
   "aab": ["EEL"],
   "aba": ["EYE","PIP"],
@@ -27,13 +27,16 @@ const word_structures = {
   "aaba": [],
   "aabb": [],
   "aabc": ["OOZE"],
+  "abaa": [],
   "abab": ["MEME","TUTU"],
   "abac": ["EYES","PIPS"],
+  "abba": [],
+  "abbb": [],
   "abbc": ["BEES","BOOT"],
-  "abca": ["EASE"],
+  "abca": ["EASE", "EDGE"],
   "abcb": ["GOTO"],
-  "abcc": [""],
-  "abcd": ["ACRE","BLUE","SEND"]
+  "abcc": ["BELL","TOLL"],
+  "abcd": ["ACRE","BLUE","CATS","DENS","DOCK","OVER","SEND"]
 };
 
 var answer_key = "";
@@ -74,28 +77,45 @@ function new_problem(digits, problem_type){
     
     // Choose word from first word structure
     let words = equation.split(" ");
+    console.log(words);
     let word1 = choose_word(words[0]);
     if(word1 == null){
       return null; // No words fit structure; try again
     }
     
-    // TODO: Substitute letters in structure, then find suitable other words
+    // Substitute letters in structure
     let word2 = words[2];
+    let j = 0;
+    let letters_seen = [];
+    for(let i in words[0]){
+      word2 = word2.replace(new RegExp(words[0][i],"g"), word1[j]);
+      letters_seen.push(word1[j]);
+      while(letters_seen.includes(word1[j]) && j < word1.length){
+        j++;
+      }
+    }
+
+    // TODO: Find a word which fits
+    // e.g. SEND + Seff -> SEND + SILL
+    
+    
     let word3 = words[4];
     out += word1 + "<br/> + "+word2+"<br/> = "+word3;
     break;
   }
   out += "</div>";
-  
+  answer_key += answer;
   return out;
 }
 
 function generate_one(){
-  answer_key = "";
   let problem;
   do {
+    answer_key = "";
     problem = new_problem(4,"sum");
-  } while (problem != null);
+    console.log(problem);
+    console.log(answer_key);
+  } while (problem == null);
   document.getElementById("problems").innerHTML = problem;
   document.getElementById("answers").innerHTML = answer_key;
 }
