@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <head>
+<meta lang="en-nz" encoding="utf8" />
 <title>Cryptarithmetic Generator</title>
 <style>
 
@@ -11,98 +12,49 @@ body {
 </style>
 <script>
 
-const big_wordlist = [];
-
-const word_structures = {
-  "a": ["A"],
-  "aa": [],
-  "ab": ["AN", "HI", "OK"],
-  "aaa": [],
-  "aab": ["EEL"],
-  "aba": ["EYE","PIP"],
-  "abb": ["ADD","EGG"],
-  "abc": ["ADS"],
-  "aaaa": [],
-  "aaab": [],
-  "aaba": [],
-  "aabb": [],
-  "aabc": ["OOZE"],
-  "abaa": [],
-  "abab": ["MEME","TUTU"],
-  "abac": ["EYES","PIPS"],
-  "abba": [],
-  "abbb": [],
-  "abbc": ["BEES","BOOT"],
-  "abca": ["EASE", "EDGE"],
-  "abcb": ["GOTO"],
-  "abcc": ["BELL","TOLL"],
-  "abcd": ["ACRE","BLUE","CATS","DENS","DOCK","OVER","SEND"]
-};
+const big_wordlist = ["ABOUT","AGAIN","AVERT","BELL","CATS","MORE","SEND","MONEY"];
 
 var answer_key = "";
 
-function choose_word(structure){
-  let word_options = word_structures[structure];
-  if(word_options == undefined || word_options.length == 0){
-    console.log(structure);
+function new_problem(){
+  let answer;
+  let out = "<div>";
+
+  // Generate problem
+  let words = [big_wordlist[Math.floor(Math.random() * big_wordlist.length)],
+               big_wordlist[Math.floor(Math.random() * big_wordlist.length)],
+               big_wordlist[Math.floor(Math.random() * big_wordlist.length)]];
+  // TODO: Choose different words
+
+  out += words[0] + "+" + words[1] + "=" + words[2];
+  
+  // Check if solvable
+  
+  // Obtain Letters
+  let letters = [];
+  for(let i in words){
+    for(let j in words[i]){
+      if(!letters.includes(words[i][j])){
+        letters.push(words[i][j]);
+      }
+    }
+  }
+  console.log(letters);
+  // If more than ten letters, try again.
+  if(letters.length > 10){
     return null;
   }
-  return word_options[Math.floor(Math.random() * word_options.length)];
-}
 
-function new_problem(digits, problem_type){
-  var num1 = Math.floor(10**digits * Math.random());
-  var num2 = Math.floor(10**digits * Math.random());
-  var result;
-  switch(problem_type){
-    case "sum":
-    result = num1 + num2;
-    break;
-  }
-  var out = "<div class=\"problem\">";
-  var digits = [];
-  var letters = "abcdefghij".split("");
-  let answer;
-  switch(problem_type){
-    case "sum":
-    let equation = num1+" + "+num2+" = "+result;
-    answer = equation;
-    for(let i in answer){ // First pass: replace equation with structure
-      if(equation[i].match(/[0-9]/g)){
-        equation = equation.replace(new RegExp(answer[i],"g"), letters[0]);
-        letters.shift();
-        digits.push(equation[i]);
-      }
-    }
-    
-    // Choose word from first word structure
-    let words = equation.split(" ");
-    console.log(words);
-    let word1 = choose_word(words[0]);
-    if(word1 == null){
-      return null; // No words fit structure; try again
-    }
-    
-    // Substitute letters in structure
-    let word2 = words[2];
-    let j = 0;
-    let letters_seen = [];
-    for(let i in words[0]){
-      word2 = word2.replace(new RegExp(words[0][i],"g"), word1[j]);
-      letters_seen.push(word1[j]);
-      while(letters_seen.includes(word1[j]) && j < word1.length){
-        j++;
-      }
-    }
-
-    // TODO: Find a word which fits
-    // e.g. SEND + Seff -> SEND + SILL
-    
-    
-    let word3 = words[4];
-    out += word1 + "<br/> + "+word2+"<br/> = "+word3;
-    break;
-  }
+  // TODO: Check every number permutation
+  let numbers = "0123456789".slice(0,letters.length);
+  console.log(numbers);
+  
+  let solutions = [];
+  
+  
+  // TODO: If there is not exactly one solution, try again.
+  console.log(solutions);
+  
   out += "</div>";
   answer_key += answer;
   return out;
@@ -111,17 +63,15 @@ function new_problem(digits, problem_type){
 function generate_one(){
   let problem;
   do {
-    answer_key = "";
-    problem = new_problem(4,"sum");
-    console.log(problem);
-    console.log(answer_key);
-  } while (problem == null);
+    problem = new_problem();
+  } while(problem == null);
+  answer_key = "";
   document.getElementById("problems").innerHTML = problem;
   document.getElementById("answers").innerHTML = answer_key;
 }
 
 function generate_many(){
-  
+  // TODO: Generate worksheet
 }
 
 </script>
