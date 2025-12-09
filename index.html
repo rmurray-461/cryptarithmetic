@@ -20,7 +20,7 @@ var answer_key = "";
 var solutions = [];
 
 function permute(pref, nums, check){
-  if(solutions.length > 2){
+  if(solutions.length > 1){
     return;
   }
   if(nums.length == 0){
@@ -44,7 +44,7 @@ function new_problem(){
     return null;
   }
   
-  let eq = words[0] + "+" + words[1] + "=" + words[2];
+  let eq = words[0] + "+" + words[1] + "==" + words[2];
   
   // Check if solvable
   
@@ -75,13 +75,17 @@ function new_problem(){
     }
     console.log(x);
     // Check equation
-    if(eval(eqt.replace("=","=="))){
+    if(eval(eqt)){
+      answer = eqt;
       solutions.push(x);
     }
   });
   
   // TODO: If there is not exactly one solution, try again.
   console.log(solutions);
+  if(solutions.length != 1){
+    return null;
+  }
 
   // TODO: Put solution in answer key
   
