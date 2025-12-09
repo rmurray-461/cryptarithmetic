@@ -12,21 +12,39 @@ body {
 </style>
 <script>
 
-const big_wordlist = ["ABOUT","AGAIN","AVERT","BELL","CATS","MORE","SEND","MONEY"];
+// TODO: Optimisation
+
+const big_wordlist = ["ABOUT","AGAIN","AVERT","BELL","BUYS","CATS","COIN","MORE","SEND","MONEY"];
 
 var answer_key = "";
+var solutions = [];
+
+function permute(pref, nums, check){
+  if(solutions.length > 2){
+    return;
+  }
+  if(nums.length == 0){
+    return check(pref);
+  }
+  for(let i = 0; i<nums.length; i++){
+    let remaining_nums = nums.slice(0,i) + nums.slice(i+1,Infinity);
+    permute(pref+nums[i], remaining_nums, check);
+  }
+}
 
 function new_problem(){
   let answer;
   let out = "<div>";
 
   // Generate problem
-  let words = [big_wordlist[Math.floor(Math.random() * big_wordlist.length)],
-               big_wordlist[Math.floor(Math.random() * big_wordlist.length)],
-               big_wordlist[Math.floor(Math.random() * big_wordlist.length)]];
-  // TODO: Choose different words
+  let words = big_wordlist.sort(function(){return 0.5 - Math.random()}).slice(0,3);
 
-  out += words[0] + "+" + words[1] + "=" + words[2];
+  // If summands too large, try again.
+  if(words[0].length > words[2].length){
+    return null;
+  }
+  
+  let eq = words[0] + "+" + words[1] + "=" + words[2];
   
   // Check if solvable
   
@@ -45,17 +63,29 @@ function new_problem(){
     return null;
   }
 
-  // TODO: Check every number permutation
-  let numbers = "0123456789".slice(0,letters.length);
-  console.log(numbers);
-  
-  let solutions = [];
-  
+  // TODO: Check every number permutation for solutions  
+  solutions = [];
+  permute("", "0123456789", function(x){
+    let eqt = eq;
+    for(let i = 0; i < letters.length; i++){
+      if(x[i] == "0" && words.map(w => w[0] == letters[i]).reduce((a,b) => (a || b))){ // Numbers cannot start with zero
+        return true;
+      }
+      eqt = eqt.replace(new RegExp(letters[i],"g"), x[i]);
+    }
+    console.log(x);
+    // Check equation
+    if(eval(eqt.replace("=","=="))){
+      solutions.push(x);
+    }
+  });
   
   // TODO: If there is not exactly one solution, try again.
   console.log(solutions);
+
+  // TODO: Put solution in answer key
   
-  out += "</div>";
+  out += eq + "</div>";
   answer_key += answer;
   return out;
 }
