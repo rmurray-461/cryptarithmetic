@@ -19,16 +19,23 @@ const big_wordlist = ["ABOUT","AGAIN","AVERT","BELL","BUYS","CATS","COIN","MORE"
 var answer_key = "";
 var solutions = [];
 
-function permute(pref, nums, check){
-  if(solutions.length > 1){
-    return;
-  }
-  if(nums.length == 0){
-    return check(pref);
-  }
-  for(let i = 0; i<nums.length; i++){
-    let remaining_nums = nums.slice(0,i) + nums.slice(i+1,Infinity);
-    permute(pref+nums[i], remaining_nums, check);
+function* permutations(){
+  var nums = "0123456789".split("");
+  var c = Array(10).fill(0), i = 1, k, p;
+  yield nums.slice();
+  while (i < 10) {
+    if (c[i] < i) {
+      k = i % 2 && c[i];
+      p = nums[i];
+      nums[i] = nums[k];
+      nums[k] = p;
+      c[i]++;
+      i = 1;
+      yield nums.slice();
+    } else {
+      c[i] = 0;
+      i++;
+    }
   }
 }
 
@@ -40,9 +47,11 @@ function new_problem(){
   let words = big_wordlist.sort(function(){return 0.5 - Math.random()}).slice(0,3);
 
   // If summands too large, try again.
-  if(words[0].length > words[2].length){
+  if(words[0].length > words[2].length || words[1].length > words[2].length){
     return null;
   }
+
+  words = ["SEND","MORE","MONEY"];
   
   let eq = words[0] + "+" + words[1] + "==" + words[2];
   
@@ -65,23 +74,25 @@ function new_problem(){
 
   // TODO: Check every number permutation for solutions  
   solutions = [];
-  permute("", "0123456789", function(x){
-    let eqt = eq;
-    for(let i = 0; i < letters.length; i++){
-      if(x[i] == "0" && words.map(w => w[0] == letters[i]).reduce((a,b) => (a || b))){ // Numbers cannot start with zero
-        return true;
-      }
-      eqt = eqt.replace(new RegExp(letters[i],"g"), x[i]);
+  for(var numbers of permutations()){
+    if(solutions.length > 1){
+      break;
     }
-    console.log(x);
+    if(words.map(w => w[0] == letters[numbers.indexOf("0")]).reduce((a,b) => (a || b))){
+      continue;
+    }
+    let eqt = eq.replace(/[A-Z]/g, x => numbers[letters.indexOf(x)]);
     // Check equation
     if(eval(eqt)){
+      console.log(eqt);
       answer = eqt;
-      solutions.push(x);
+      if(!solutions.includes(eqt)){
+        solutions.push(eqt);
+      }
     }
-  });
+  }
   
-  // TODO: If there is not exactly one solution, try again.
+  // If there is not exactly one solution, try again.
   console.log(solutions);
   if(solutions.length != 1){
     return null;
