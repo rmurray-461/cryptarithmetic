@@ -52,7 +52,7 @@ function new_problem(){
 
   words = ["SEND","MORE","MONEY"];
   
-  let eq = words[0] + "+" + words[1] + "==" + words[2];
+  let eq = words[0] + "+" + words[1] + "=" + words[2];
   
   // Check if solvable
   
@@ -77,13 +77,13 @@ function new_problem(){
     if(words.map(w => w[0] == letters[0]).reduce((a,b) => (a || b))){ // The first digit shall not be zero
       continue;
     }
-    let eqt = eq.replace(/[A-Z]/g, x => letters.indexOf(x));
+    let eqt = eq.replace(/[A-Z]/g, x => letters.indexOf(x)).split("=");
     // Check equation
-    if(eval(eqt)){
-      console.log(eqt);
-      answer = eqt;
-      if(!solutions.includes(eqt)){
-        solutions.push(eqt);
+    if(eqt[0].split("+").reduce((a,b) => (+a) + (+b)) == +eqt[1]){
+      console.log(eqt.join("="));
+      answer = eqt.join("=");
+      if(!solutions.includes(eqt.join("="))){
+        solutions.push(eqt.join("="));
         if(solutions.length > 1){
           break;
         }
