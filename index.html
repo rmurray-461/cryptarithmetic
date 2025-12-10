@@ -14,10 +14,9 @@ body {
 
 // TODO: Optimisation
 
-const wordlist = ["ABOUT","AGAIN","AVERT","BAT","BELL","BOXES","BUYS","CAT","CATS","COIN","CORE","CORES","DAILY","DAY","DESK","DILL","DONE","DUTY","EGG","EGGS","EXTRA","FLY","FLYER","FURY","GHOST","GOAT","HALTS","HAND","IDEA","JOKE","JUST","KING","LONG","MONEY","MORE","NOISE","OUTER","OVER","PLIER","QUEEN","RUNS","SEND","TRIAL","UNDER","VEIN","WATER","YES","ZOO"];
+const wordlist = ["ABOUT","AGAIN","ANT","ANTS","AVERT","AVOID","BAT","BELL","BOIL","BOXES","BUYS","CAT","CATS","COIN","CORE","CORES","CUBE","CUBES","DAILY","DAY","DESK","DILL","DONE","DUTY","EGG","EGGS","EIGHT","ERA","EXTRA","FIVE","FLY","FLYER","FOUR","FURY","GHOST","GOAT","HALTS","HAND","HAZARD","HILL","HILLS","HULL","HULLS","IDEA","IDEAL","IDEAS","JOKE","JUST","KING","LONG","MONEY","MORE","NINE","NOISE","ONE","OUTER","OVER","PLIER","QUEEN","RUNS","SEND","SEVEN","SIX","TEN","THREE","TRIAL","TWO","UNDER","VEIN","VIOLIN","WATER","WATERS","YES","ZERO","ZOO"];
 
 var answer_key = "";
-var solutions = [];
 
 function* permutations(letters){
   var c = Array(10).fill(0), i = 1, k, p;
@@ -70,7 +69,7 @@ function new_problem(){
   }
 
   // Check every number permutation for solutions  
-  solutions = [];
+  let solutions = [];
   for(var perm of permutations(letters)){
     if(words.map(w => w[0] == letters[0]).reduce((a,b) => (a || b))){ // The first digit shall not be zero
       continue;
@@ -96,7 +95,7 @@ function new_problem(){
   }
 
   // Put solution in answer key
-  answer = solutions[0].replace("==","=");
+  answer = solutions[0];
   
   out += eq + "</div>";
   answer_key += answer;
@@ -105,10 +104,10 @@ function new_problem(){
 
 function generate_one(){
   let problem;
+  answer_key = "";
   do {
     problem = new_problem();
   } while(problem == null);
-  answer_key = "";
   document.getElementById("problems").innerHTML = problem;
   document.getElementById("answers").innerHTML = answer_key;
 }
