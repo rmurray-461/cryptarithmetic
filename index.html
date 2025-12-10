@@ -19,19 +19,18 @@ const big_wordlist = ["ABOUT","AGAIN","AVERT","BELL","BUYS","CATS","COIN","MORE"
 var answer_key = "";
 var solutions = [];
 
-function* permutations(){
-  var nums = "0123456789".split("");
+function* permutations(letters){
   var c = Array(10).fill(0), i = 1, k, p;
-  yield nums.slice();
+  yield letters.slice();
   while (i < 10) {
     if (c[i] < i) {
       k = i % 2 && c[i];
-      p = nums[i];
-      nums[i] = nums[k];
-      nums[k] = p;
+      p = letters[i];
+      letters[i] = letters[k];
+      letters[k] = p;
       c[i]++;
       i = 1;
-      yield nums.slice();
+      yield letters.slice();
     } else {
       c[i] = 0;
       i++;
@@ -74,11 +73,11 @@ function new_problem(){
 
   // Check every number permutation for solutions  
   solutions = [];
-  for(var numbers of permutations()){
-    if(words.map(w => w[0] == letters[numbers.indexOf("0")]).reduce((a,b) => (a || b))){ // The first digit shall not be zero
+  for(var perm of permutations(letters)){
+    if(words.map(w => w[0] == letters[0]).reduce((a,b) => (a || b))){ // The first digit shall not be zero
       continue;
     }
-    let eqt = eq.replace(/[A-Z]/g, x => numbers[letters.indexOf(x)]);
+    let eqt = eq.replace(/[A-Z]/g, x => letters.indexOf(x));
     // Check equation
     if(eval(eqt)){
       console.log(eqt);
