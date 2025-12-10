@@ -72,13 +72,10 @@ function new_problem(){
     return null;
   }
 
-  // TODO: Check every number permutation for solutions  
+  // Check every number permutation for solutions  
   solutions = [];
   for(var numbers of permutations()){
-    if(solutions.length > 1){
-      break;
-    }
-    if(words.map(w => w[0] == letters[numbers.indexOf("0")]).reduce((a,b) => (a || b))){
+    if(words.map(w => w[0] == letters[numbers.indexOf("0")]).reduce((a,b) => (a || b))){ // The first digit shall not be zero
       continue;
     }
     let eqt = eq.replace(/[A-Z]/g, x => numbers[letters.indexOf(x)]);
@@ -88,6 +85,9 @@ function new_problem(){
       answer = eqt;
       if(!solutions.includes(eqt)){
         solutions.push(eqt);
+        if(solutions.length > 1){
+          break;
+        }
       }
     }
   }
@@ -98,7 +98,8 @@ function new_problem(){
     return null;
   }
 
-  // TODO: Put solution in answer key
+  // Put solution in answer key
+  answer = solutions[0].replace("==","=");
   
   out += eq + "</div>";
   answer_key += answer;
