@@ -14,7 +14,7 @@ body {
 
 // TODO: Optimisation
 
-const big_wordlist = ["ABOUT","AGAIN","AVERT","BELL","BUYS","CATS","COIN","MORE","SEND","MONEY"];
+const wordlist = ["ABOUT","AGAIN","AVERT","BAT","BELL","BOXES","BUYS","CAT","CATS","COIN","CORE","CORES","DAILY","DAY","DESK","DILL","DONE","DUTY","EGG","EGGS","EXTRA","FLY","FLYER","FURY","GHOST","GOAT","HALTS","HAND","IDEA","JOKE","JUST","KING","LONG","MONEY","MORE","NOISE","OUTER","OVER","PLIER","QUEEN","RUNS","SEND","TRIAL","UNDER","VEIN","WATER","YES","ZOO"];
 
 var answer_key = "";
 var solutions = [];
@@ -42,15 +42,13 @@ function new_problem(){
   let answer;
   let out = "<div>";
 
-  // Generate problem
-  let words = big_wordlist.sort(function(){return 0.5 - Math.random()}).slice(0,3);
+  // Generate problem by choosing words
+  let words = wordlist.sort(function(){return 0.5 - Math.random()}).slice(0,3);
 
   // If summands too large, try again.
-  if(words[0].length > words[2].length || words[1].length > words[2].length){
+  if(words[0].length != words[2].length - 1 || words[1].length != words[2].length - 1){
     return null;
   }
-
-  words = ["SEND","MORE","MONEY"];
   
   let eq = words[0] + "+" + words[1] + "=" + words[2];
   
