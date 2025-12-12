@@ -14,7 +14,7 @@ body {
 
 // TODO: Optimisation
 
-const wordlist = ["ABOUT","AGAIN","ANT","ANTS","AVERT","AVOID","BAT","BELL","BOIL","BOXES","BUYS","CAT","CATS","COIN","CORE","CORES","CUBE","CUBES","DAILY","DAY","DESK","DILL","DONE","DUTY","EGG","EGGS","EIGHT","ERA","EXTRA","FIVE","FLY","FLYER","FOUR","FURY","GHOST","GOAT","HALTS","HAND","HAZARD","HILL","HILLS","HULL","HULLS","IDEA","IDEAL","IDEAS","JOKE","JUST","KING","LONG","MONEY","MORE","NINE","NOISE","ONE","OUTER","OVER","PLIER","QUEEN","RUNS","SEND","SEVEN","SIX","TEN","THREE","TRIAL","TWO","UNDER","VEIN","VIOLIN","WATER","WATERS","YES","ZERO","ZOO"];
+const wordlist = ["ABOUT","AGAIN","ANT","ANTS","AVERT","AVOID","BAT","BELL","BLUE","BOIL","BOXES","BUYS","CAT","CATS","CLEAR","CLIENT","COIN","CORE","CORES","CUBE","CUBES","DAILY","DAWN","DAY","DESK","DILL","DONE","DUTY","EGG","EGGS","EIGHT","ERA","EXTRA","FIVE","FLY","FLYER","FOUR","FURY","GAIN","GHOST","GOAT","GREEN","HALTS","HAND","HAZARD","HILL","HILLS","HULL","HULLS","IDEA","IDEAL","IDEAS","JOKE","JUST","KING","LONG","MONEY","MORE","NINE","NOISE","ONE","OUTER","OVER","PLIER","QUEEN","RED","RUNS","SEND","SERVE","SEVEN","SIX","TEN","THREE","TRIAL","TWO","UNDER","VEIN","VIOLIN","WATER","WATERS","YES","ZERO","ZOO"];
 
 var answer_key = "";
 
@@ -39,7 +39,7 @@ function* permutations(letters){
 
 function new_problem(){
   let answer;
-  let out = "<div>";
+  let out = "<div class=\"problem\">";
 
   // Generate problem by choosing words
   let words = wordlist.sort(function(){return 0.5 - Math.random()}).slice(0,3);
@@ -103,11 +103,15 @@ function new_problem(){
 }
 
 function generate_one(){
-  let problem;
+  console.log("Start loading");
+  document.getElementById("loading").style.display = "block";
   answer_key = "";
+  let problem;
   do {
     problem = new_problem();
   } while(problem == null);
+  console.log("Done loading");
+  document.getElementById("loading").style.display = "none";
   document.getElementById("problems").innerHTML = problem;
   document.getElementById("answers").innerHTML = answer_key;
 }
@@ -127,12 +131,14 @@ function generate_many(){
 <button onclick="generate_one()">Generate One!</button>
 <button onclick="generate_many()">Generate Many!</button>
 </div>
+<div id="loading">
+<p>Loading...</p>
+</div>
 <div id="problems">
 
 </div>
 <div id="answers">
 
 </div>
-
 </body>
 </html>
