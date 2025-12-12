@@ -9,12 +9,16 @@ body {
   text-align:center;
 }
 
+#loading {
+  display: none;
+}
+
 </style>
 <script>
 
 // TODO: Optimisation
 
-const wordlist = ["ABOUT","AGAIN","ANT","ANTS","AVERT","AVOID","BAT","BELL","BLUE","BOIL","BOXES","BUYS","CAT","CATS","CLEAR","CLIENT","COIN","CORE","CORES","CUBE","CUBES","DAILY","DAWN","DAY","DESK","DILL","DONE","DUTY","EGG","EGGS","EIGHT","ERA","EXTRA","FIVE","FLY","FLYER","FOUR","FURY","GAIN","GHOST","GOAT","GREEN","HALTS","HAND","HAZARD","HILL","HILLS","HULL","HULLS","IDEA","IDEAL","IDEAS","JOKE","JUST","KING","LONG","MONEY","MORE","NINE","NOISE","ONE","OUTER","OVER","PLIER","QUEEN","RED","RUNS","SEND","SERVE","SEVEN","SIX","TEN","THREE","TRIAL","TWO","UNDER","VEIN","VIOLIN","WATER","WATERS","YES","ZERO","ZOO"];
+const wordlist = ["ABOUT","ABSTAIN","AGAIN","ANT","ANTS","AVERT","AVID","AVOID","BAT","BATTLE","BATTLES","BELL","BLUE","BOIL","BOXES","BUYS","CAT","CATS","CLEAR","CLIENT","COFFEE","COIN","CORE","CORES","CUBE","CUBES","DAILY","DAWN","DAY","DESK","DILL","DONE","DRAGON","DRAGONS","DUTY","EEL","EGG","EGGS","EIGHT","ERA","EXTRA","FIVE","FLY","FLYER","FOUR","FURY","GAIN","GHOST","GOAT","GREEN","HALTS","HAND","HAZARD","HILL","HILLS","HULL","HULLS","IDEA","IDEAL","IDEAS","JOKE","JUST","KING","LONG","MONEY","MORE","NINE","NOISE","ONE","OUTER","OVER","PLIER","QUEEN","RED","RUNS","SEND","SERVE","SEVEN","SIX","TEN","THREE","TRIAL","TWO","UNDER","VEIN","VIOLIN","WATER","WATERS","YES","ZERO","ZOO"];
 
 var answer_key = "";
 
@@ -45,14 +49,12 @@ function new_problem(){
   let words = wordlist.sort(function(){return 0.5 - Math.random()}).slice(0,3);
 
   // If summands too large, try again.
-  if(words[0].length != words[2].length - 1 || words[1].length != words[2].length - 1){
+  if(words[0].length > words[2].length || words[1].length > words[2].length || words[0].length < words[2].length){
     return null;
   }
   
   let eq = words[0] + "+" + words[1] + "=" + words[2];
-  
-  // Check if solvable
-  
+    
   // Obtain Letters
   let letters = [];
   for(let i in words){
@@ -62,12 +64,14 @@ function new_problem(){
       }
     }
   }
-  console.log(letters);
+  
   // If more than ten letters, try again.
   if(letters.length > 10){
     return null;
   }
-
+  
+  console.log(letters);
+  
   // Check every number permutation for solutions  
   let solutions = [];
   for(var perm of permutations(letters)){
@@ -102,18 +106,25 @@ function new_problem(){
   return out;
 }
 
-function generate_one(){
+function loading(){
   console.log("Start loading");
   document.getElementById("loading").style.display = "block";
+  document.getElementById("problems").style.display = "none";
+  document.getElementById("answers").style.display = "none";
+}
+
+function generate_one(){
   answer_key = "";
   let problem;
   do {
     problem = new_problem();
   } while(problem == null);
   console.log("Done loading");
-  document.getElementById("loading").style.display = "none";
   document.getElementById("problems").innerHTML = problem;
   document.getElementById("answers").innerHTML = answer_key;
+  document.getElementById("loading").style.display = "none";
+  document.getElementById("problems").style.display = "block";
+  document.getElementById("answers").style.display = "block";
 }
 
 function generate_many(){
@@ -128,8 +139,8 @@ function generate_many(){
 <h1>Cryptarithmetic Generator</h1>
 <p>Generate a Cryptarithmetic puzzle. <b>Generate One!</b> generates one puzzle, while <b>Generate Many!</b> will create a worksheet of fifty.</p>
 <p>In each puzzle, every letter represents a distinct digit between 0 and 9 inclusive.</p>
-<button onclick="generate_one()">Generate One!</button>
-<button onclick="generate_many()">Generate Many!</button>
+<button onmousedown="loading()" onclick="generate_one()">Generate One!</button>
+<button onmousedown="loading()" onclick="generate_many()">Generate Many!</button>
 </div>
 <div id="loading">
 <p>Loading...</p>
