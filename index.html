@@ -6,11 +6,25 @@
 
 body {
   font-family: "Liberation Sans", sans-serif;
-  text-align:center;
+  text-align: center;
 }
 
 #loading {
   display: none;
+}
+
+#problems {
+  display: block;
+  font-family: "Liberation Mono", monospace;
+  font-size: 24pt;
+}
+
+.problem {
+  text-align: right;
+}
+
+.problem u {
+  text-decoration: underline 2pt black;
 }
 
 </style>
@@ -18,7 +32,7 @@ body {
 
 // TODO: Optimisation
 
-const wordlist = ["ABOUT","ABSTAIN","AGAIN","ANT","ANTS","AVERT","AVID","AVOID","BAT","BATTLE","BATTLES","BELL","BLUE","BOIL","BOXES","BUYS","CAT","CATS","CLEAR","CLIENT","COFFEE","COIN","CORE","CORES","CUBE","CUBES","DAILY","DAWN","DAY","DESK","DILL","DONE","DRAGON","DRAGONS","DUTY","EEL","EGG","EGGS","EIGHT","ERA","EXTRA","FIVE","FLY","FLYER","FOUR","FURY","GAIN","GHOST","GOAT","GREEN","HALTS","HAND","HAZARD","HILL","HILLS","HULL","HULLS","IDEA","IDEAL","IDEAS","JOKE","JUST","KING","LONG","MONEY","MORE","NINE","NOISE","ONE","OUTER","OVER","PLIER","QUEEN","RED","RUNS","SEND","SERVE","SEVEN","SIX","TEN","THREE","TRIAL","TWO","UNDER","VEIN","VIOLIN","WATER","WATERS","YES","ZERO","ZOO"];
+var wordlist = ["ABOUT","ABSTAIN","AGAIN","ANT","ANTS","AVERT","AVID","AVOID","BAT","BATTLE","BATTLES","BELL","BLUE","BOIL","BOXES","BUYS","CAT","CATS","CLEAR","CLIENT","COFFEE","COIN","CORE","CORES","CUBE","CUBES","DAILY","DAWN","DAY","DESK","DILL","DONE","DRAGON","DRAGONS","DUTY","EEL","EGG","EGGS","EIGHT","ERA","EXTRA","FIVE","FLY","FLYER","FOUR","FURY","GAIN","GHOST","GOAT","GREEN","HALTS","HAND","HAZARD","HILL","HILLS","HULL","HULLS","IDEA","IDEAL","IDEAS","JOKE","JUST","KING","LONG","MONEY","MORE","NINE","NOISE","ONE","OUTER","OVER","PLIER","QUEEN","RED","RUNS","SEND","SERVE","SEVEN","SIX","TEN","THREE","TRIAL","TWO","UNDER","VEIN","VIOLIN","WATER","WATERS","YES","ZERO","ZOO"];
 
 var answer_key = "";
 
@@ -43,17 +57,14 @@ function* permutations(letters){
 
 function new_problem(){
   let answer;
-  let out = "<div class=\"problem\">";
 
   // Generate problem by choosing words
-  let words = wordlist.sort(function(){return 0.5 - Math.random()}).slice(0,3);
+  let words = wordlist.slice(0,3);
 
   // If summands too large, try again.
   if(words[0].length > words[2].length || words[1].length > words[2].length || words[0].length < words[2].length){
     return null;
   }
-  
-  let eq = words[0] + "+" + words[1] + "=" + words[2];
     
   // Obtain Letters
   let letters = [];
@@ -69,8 +80,9 @@ function new_problem(){
   if(letters.length > 10){
     return null;
   }
-  
-  console.log(letters);
+
+  let eq = words[0] + "+" + words[1] + "=" + words[2];
+  console.log(eq);
   
   // Check every number permutation for solutions  
   let solutions = [];
@@ -100,8 +112,13 @@ function new_problem(){
 
   // Put solution in answer key
   answer = solutions[0];
+
+  // Format problem
+  let out = "<div class=\"problem\">";
+  out += words[0] + "<br>";
+  out += "<u>+" + words[1] + "<br></u>";
+  out += " " + words[2] + "</div>";
   
-  out += eq + "</div>";
   answer_key += answer;
   return out;
 }
@@ -117,6 +134,7 @@ function generate_one(){
   answer_key = "";
   let problem;
   do {
+    wordlist.sort(function(){return 0.5 - Math.random()}); // Shuffle wordlist
     problem = new_problem();
   } while(problem == null);
   console.log("Done loading");
@@ -143,7 +161,7 @@ function generate_many(){
 <button onmousedown="loading()" onclick="generate_many()">Generate Many!</button>
 </div>
 <div id="loading">
-<p>Loading...</p>
+<p id="loading_progress">Loading...</p>
 </div>
 <div id="problems">
 
