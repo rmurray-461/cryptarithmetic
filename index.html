@@ -33,6 +33,7 @@ body {
 // TODO: Optimisation
 
 var wordlist = ["ABOUT","ABSTAIN","AGAIN","ANT","ANTS","AVERT","AVID","AVOID","BAT","BATTLE","BATTLES","BELL","BLUE","BOIL","BOXES","BUYS","CAT","CATS","CLEAR","CLIENT","COFFEE","COIN","CORE","CORES","CUBE","CUBES","DAILY","DAWN","DAY","DESK","DILL","DONE","DRAGON","DRAGONS","DUTY","EEL","EGG","EGGS","EIGHT","ERA","EXTRA","FIVE","FLY","FLYER","FOUR","FURY","GAIN","GHOST","GOAT","GREEN","HALTS","HAND","HAZARD","HILL","HILLS","HULL","HULLS","IDEA","IDEAL","IDEAS","JOKE","JUST","KING","LONG","MONEY","MORE","NINE","NOISE","ONE","OUTER","OVER","PLIER","QUEEN","RED","RUNS","SEND","SERVE","SEVEN","SIX","TEN","THREE","TRIAL","TWO","UNDER","VEIN","VIOLIN","WATER","WATERS","YES","ZERO","ZOO"];
+var bad_eqs = [];
 
 var answer_key = "";
 
@@ -55,14 +56,23 @@ function* permutations(letters){
   }
 }
 
-function new_problem(){
+function new_problem(list){
   let answer;
 
-  // Generate problem by choosing words
-  let words = wordlist.slice(0,3);
+  // Generate problem by choosing words from list
+  let words = list.slice(0,3);
+  
+  let eq = words[0] + "+" + words[1] + "=" + words[2];
+  console.log(eq);
+
+  // If equation known to not be possible, try again.
+  if(bad_eqs.includes(eq)){
+    return null;
+  }
 
   // If summands too large, try again.
   if(words[0].length > words[2].length || words[1].length > words[2].length || words[0].length < words[2].length){
+    bad_eqs.push(eq);
     return null;
   }
     
@@ -78,11 +88,9 @@ function new_problem(){
   
   // If more than ten letters, try again.
   if(letters.length > 10){
+    bad_eqs.push(eq);
     return null;
   }
-
-  let eq = words[0] + "+" + words[1] + "=" + words[2];
-  console.log(eq);
   
   // Check every number permutation for solutions  
   let solutions = [];
@@ -98,7 +106,8 @@ function new_problem(){
       if(!solutions.includes(eqt.join("="))){
         solutions.push(eqt.join("="));
         if(solutions.length > 1){
-          break;
+          bad_eqs.push(eq);
+          return null;
         }
       }
     }
@@ -107,6 +116,7 @@ function new_problem(){
   // If there is not exactly one solution, try again.
   console.log(solutions);
   if(solutions.length != 1){
+    bad_eqs.push(eq);
     return null;
   }
 
@@ -133,9 +143,14 @@ function loading(){
 function generate_one(){
   answer_key = "";
   let problem;
-  do {
-    wordlist.sort(function(){return 0.5 - Math.random()}); // Shuffle wordlist
-    problem = new_problem();
+  do{
+    for (let i = wordlist.length-1; i > 0; i--) { // Shuffle word list
+      let r = Math.floor(Math.random() * i);
+      let p = wordlist[i];
+      wordlist[i] = wordlist[r];
+      wordlist[r] = p;
+    }
+    problem = new_problem(wordlist);
   } while(problem == null);
   console.log("Done loading");
   document.getElementById("problems").innerHTML = problem;
