@@ -21,6 +21,8 @@ body {
 
 .problem {
   text-align: right;
+  width: min-content;
+  margin: auto;
 }
 
 .problem u {
@@ -70,8 +72,8 @@ function new_problem(list){
     return null;
   }
 
-  // If summands too large, try again.
-  if(words[0].length > words[2].length || words[1].length > words[2].length || words[0].length < words[2].length){
+  // If summands too large or too short, try again.
+  if(words[0].length > words[2].length || words[1].length > words[2].length || (words[0].length < words[2].length - 1 && words[1].length < words[2].length - 1)){
     bad_eqs.push(eq);
     return null;
   }
@@ -126,7 +128,7 @@ function new_problem(list){
   // Format problem
   let out = "<div class=\"problem\">";
   out += words[0] + "<br>";
-  out += "<u>+" + words[1] + "<br></u>";
+  out += "<u>+" + " ".repeat(Math.max(0,words[2].length - words[1].length - 1)) + words[1] + "<br></u>";
   out += " " + words[2] + "</div>";
   
   answer_key += answer;
