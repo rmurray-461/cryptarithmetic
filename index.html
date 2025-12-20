@@ -19,6 +19,21 @@ body {
   font-size: 24pt;
 }
 
+.question-page {
+  columns: 2;
+  break-inside: avoid;
+}
+
+.question {
+  break-inside: avoid;
+  margin: 0;
+  padding: 0.1em 0 0.2em 0;
+}
+
+.question p {
+  margin: 1.2em 0 0.4em 0;
+}
+
 .problem {
   text-align: right;
   width: min-content;
@@ -64,7 +79,56 @@ function generate_one(){
 
 function generate_many(){
   // TODO: Generate worksheet
-  
+  if(window.Worker){
+    let problems = [];
+    let answers = [];
+    let progress = 0;
+    
+    function process_worker(e){
+      console.log("Problem received");
+      problem = e.data[0][0];
+      answer = e.data[0][1];
+      if(!problems.includes(problem)){
+        problems.push(problem);
+        answers.push(answer);
+        progress++;
+        document.getElementById("loading_progress").innerHTML = "Loading... "+progress+"/50";
+      }
+      if(problems.length == 50){
+        many_done(problems, answers);
+      } else {
+        const worker = new Worker("bg.js");
+        worker.postMessage("");
+        worker.onmessage = process_worker;
+      }
+    }
+    
+    const worker = new Worker("bg.js");
+    worker.postMessage("");
+    worker.onmessage = process_worker;
+  } else {
+    alert("Your browser doesn't support Web Workers, so this won't work :(");
+  }
+}
+
+function many_done(problems, answers){
+  console.log("Done loading");
+  problem_set = "<ol><div class=\"question-page\">";
+  answer_key = "<ol>";
+  for(let i = 0; i < problems.length; i++){
+    problem_set += "<div class=\"question\"><p>" + (i+1) + ".</p>" + problems[i] + "</div>";
+    if(i % 10 == 9){
+      problem_set += "</div><div class=\"question-page\">";
+    }
+    answer_key += "<li>" + answers[i] + "</li>";
+  }
+  problem_set += "</div></ol>";
+  answer_key += "</ol>";
+  document.getElementById("problems").innerHTML = problem_set;
+  document.getElementById("answers").innerHTML = answer_key;
+  document.getElementById("loading").style.display = "none";
+  document.getElementById("problems").style.display = "block";
+  document.getElementById("answers").style.display = "block";
 }
 
 </script>
@@ -80,6 +144,7 @@ function generate_many(){
 </div>
 <div id="loading">
 <p id="loading_progress">Loading...</p>
+<p id="suggestion">Make some coffee and let this run in the background, this will take a long time.</p>
 </div>
 <div id="problems">
 

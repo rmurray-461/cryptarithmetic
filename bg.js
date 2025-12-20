@@ -100,7 +100,6 @@ function new_problem(list){
 
 self.onmessage = (e) => {
   console.log("Worker: Generating problem...");
-  answer_key = e.data[0];
   let problem;
   do{
     problem = new_problem(wordlist);
@@ -112,5 +111,5 @@ self.onmessage = (e) => {
     }
   } while(problem == null);
   console.log("Worker: Problem generated");
-  postMessage([problem, answer_key]);
+  postMessage(problem);
 }
