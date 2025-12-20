@@ -22,7 +22,6 @@ function* permutations(letters){
 }
 
 function new_problem(list){
-  let answer;
 
   // Generate problem by choosing words from list
   let words = list.slice(0,3);
@@ -58,7 +57,8 @@ function new_problem(list){
   }
   
   // Check every number permutation for solutions  
-  let solutions = [];
+  let solution = "";
+  let answer;
   for(var perm of permutations(letters)){
     if(words.map(w => w[0] == letters[0]).reduce((a,b) => (a || b))){ // The first digit shall not be zero
       continue;
@@ -68,9 +68,10 @@ function new_problem(list){
     if(eqt[0].split("+").reduce((a,b) => (+a) + (+b)) == +eqt[1]){
       console.log(eqt.join("="));
       answer = eqt.join("=");
-      if(!solutions.includes(eqt.join("="))){
-        solutions.push(eqt.join("="));
-        if(solutions.length > 1){
+      if(solution != eqt.join("=")){
+        if(solution == ""){
+          solution = eqt.join("=");
+        } else {
           bad_eqs.push(eq);
           return null;
         }
@@ -79,23 +80,22 @@ function new_problem(list){
   }
   
   // If there is not exactly one solution, try again.
-  console.log(solutions);
-  if(solutions.length != 1){
+  console.log(solution);
+  if(solution == ""){
     bad_eqs.push(eq);
     return null;
   }
-
-  // Put solution in answer key
-  answer = solutions[0];
 
   // Format problem
   let out = "<div class=\"problem\">";
   out += words[0] + "<br>";
   out += "<u>+" + " ".repeat(Math.max(0,words[2].length - words[1].length - 1)) + words[1] + "<br></u>";
   out += " " + words[2] + "</div>";
+
+  // Put solution in answer key
+  answer = solution;
   
-  answer_key += answer;
-  return out;
+  return [out, answer];
 }
 
 self.onmessage = (e) => {
@@ -103,13 +103,13 @@ self.onmessage = (e) => {
   answer_key = e.data[0];
   let problem;
   do{
+    problem = new_problem(wordlist);
     for (let i = wordlist.length-1; i > 0; i--) { // Shuffle word list
       let r = Math.floor(Math.random() * i);
       let p = wordlist[i];
       wordlist[i] = wordlist[r];
       wordlist[r] = p;
     }
-    problem = new_problem(wordlist);
   } while(problem == null);
   console.log("Worker: Problem generated");
   postMessage([problem, answer_key]);

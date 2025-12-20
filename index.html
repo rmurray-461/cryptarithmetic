@@ -49,7 +49,8 @@ function generate_one(){
     const worker = new Worker("bg.js");
     worker.postMessage(answer_key);
     worker.onmessage = (e) => {
-      [problem, answer_key] = e.data;
+      problem = e.data[0];
+      answer_key = e.data[1];
       console.log("Done loading");
       document.getElementById("problems").innerHTML = problem;
       document.getElementById("answers").innerHTML = answer_key;
@@ -58,7 +59,7 @@ function generate_one(){
       document.getElementById("answers").style.display = "block";
     }
   } else {
-    alert("Your browser doesn't support Web Workers");
+    alert("Your browser doesn't support Web Workers, so this won't work :(");
   }
 }
 
