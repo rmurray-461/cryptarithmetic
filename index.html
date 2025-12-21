@@ -13,12 +13,6 @@ body {
   display: none;
 }
 
-#problems {
-  display: block;
-  font-family: "Liberation Mono", monospace;
-  font-size: 24pt;
-}
-
 .question-page {
   columns: 2;
   break-inside: avoid;
@@ -38,10 +32,27 @@ body {
   text-align: right;
   width: min-content;
   margin: auto;
+  font-family: "Liberation Mono", monospace;
+  font-size: 24pt;
 }
 
 .problem u {
   text-decoration: underline 2pt black;
+}
+
+#answers {
+  text-align: center;
+  padding-bottom: 3em;
+}
+
+#answers ol {
+  text-align: left;
+}
+
+@media print {
+  .no-print {
+    display:none;
+  }
 }
 
 </style>
@@ -63,8 +74,8 @@ function generate_one(){
     const worker = new Worker("bg.js");
     worker.postMessage("");
     worker.onmessage = (e) => {
-      problem = e.data[0][0];
-      answer_key = e.data[0][1];
+      problem = e.data[0];
+      answer_key = e.data[1];
       console.log("Done loading");
       document.getElementById("problems").innerHTML = problem;
       document.getElementById("answers").innerHTML = answer_key;
@@ -86,8 +97,8 @@ function generate_many(){
     
     function process_worker(e){
       console.log("Problem received");
-      problem = e.data[0][0];
-      answer = e.data[0][1];
+      problem = e.data[0];
+      answer = e.data[1];
       if(!problems.includes(problem)){
         problems.push(problem);
         answers.push(answer);
