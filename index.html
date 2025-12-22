@@ -9,6 +9,23 @@ body {
   text-align: center;
 }
 
+footer {
+  position: fixed;
+  left: 0;
+  bottom: 0;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 2em;
+  background: black;
+  color: white;
+}
+
+footer p {
+  margin: 0.5em;
+  padding: 0;
+}
+
 #loading {
   display: none;
 }
@@ -42,7 +59,8 @@ body {
 
 #answers {
   text-align: center;
-  padding-bottom: 3em;
+  margin-bottom: 3em;
+  break-before: always;
 }
 
 #answers ol {
@@ -125,7 +143,7 @@ function generate_many(){
 function many_done(problems, answers){
   console.log("Done loading");
   problem_set = "<ol><div class=\"question-page\">";
-  answer_key = "<ol>";
+  answer_key = "<h1>Answer Key</h1><ol>";
   for(let i = 0; i < problems.length; i++){
     problem_set += "<div class=\"question\"><p>" + (i+1) + ".</p>" + problems[i] + "</div>";
     if(i % 10 == 9){
@@ -148,7 +166,7 @@ function many_done(problems, answers){
 
 <div class="no-print">
 <h1>Cryptarithmetic Generator</h1>
-<p>Generate a Cryptarithmetic puzzle. <b>Generate One!</b> generates one puzzle, while <b>Generate Many!</b> will create a worksheet of fifty.</p>
+<p>Generate a Cryptarithmetic puzzle. <b>Generate One!</b> generates one puzzle, while <b>Generate Many!</b> will create a worksheet of fifty that you can print using Ctrl+P.</p>
 <p>In each puzzle, every letter represents a distinct digit between 0 and 9 inclusive.</p>
 <button onmousedown="loading()" onclick="generate_one()">Generate One!</button>
 <button onmousedown="loading()" onclick="generate_many()">Generate Many!</button>
@@ -163,5 +181,8 @@ function many_done(problems, answers){
 <div id="answers">
 
 </div>
+<footer class="no-print">
+<p>Created by Ryan Murray</p>
+</footer>
 </body>
 </html>
